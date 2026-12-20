@@ -2,7 +2,7 @@ M  O  T  I  O  N
 The SGI Emulator 
 
 Version 0.3.0
-Copyright (C) 2026 starfrost
+Copyright (C) 2026-2027 starfrost
 
 Currently this emulator targets the 68020-based IRIS 3000 series machines only.
 Here's a basic guide for using the emulator:

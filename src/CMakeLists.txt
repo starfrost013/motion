@@ -1,5 +1,5 @@
 # IRIS - A 68000 SGI Emulator!
-# Copyright (C) 2026 starfrost
+# Copyright (C) 2026-2027 starfrost
 
 # Main /src directory makefile
 

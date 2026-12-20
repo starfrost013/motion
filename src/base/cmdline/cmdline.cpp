@@ -48,7 +48,7 @@ namespace Motion
             "m  o  t  i  o  n " APP_VERSION " " APP_BUILD_DATE " \n"
             "The SGI Emulator\n"
             "\n"
-            "Copyright (c) 2026 starfrost\n"
+            "Copyright (c) 2026-2027 starfrost\n"
             "\n"
             "Usage:\n"
             "  motion [options]\n"
