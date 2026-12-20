@@ -20,7 +20,7 @@ namespace Motion
             ImGui::SetWindowFontScale(1.0f);
 
             ImGui::Text("An emulator for very expensive old computers");
-            ImGui::Text("© 2026 starfrost and contributors");
+            ImGui::Text("© 2026-2027 starfrost and contributors");
             ImGui::SetWindowFontScale(1.5f);
             ImGui::Text("Thanks to:");
             ImGui::SetWindowFontScale(1.0f);
