@@ -6,6 +6,7 @@
 include_directories(${CMAKE_SOURCE_DIR}/src)
 include_directories(${CMAKE_SOURCE_DIR}/external/sdl3/include)
 include_directories(${CMAKE_SOURCE_DIR}/external/imgui)
+include_directories(${CMAKE_SOURCE_DIR}/external/ssls)
 
 add_subdirectory(${CMAKE_SOURCE_DIR}/src/component/cpu/m68k/moira)
 

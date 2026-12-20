@@ -28,7 +28,7 @@
 #include <thread>
 
 // should be included everywhere as it's standalone
-#include <platform/logging/logging.hpp>
+#include <logging.hpp>
 #include <platform/util/util.hpp>
 
 // Not standalone, but useful for everything
