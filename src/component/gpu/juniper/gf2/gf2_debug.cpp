@@ -6,6 +6,8 @@ namespace Motion
     {
         ImGui::SetNextWindowSize(ImVec2(520, 700), ImGuiCond_FirstUseEver);
 
+        GF2* gf2 = (GF2*)component;
+
         if (ImGui::Begin("GF2 System", &enabled))
         {
             if (ImGui::BeginTabBar("GF2MainTabBar"))
@@ -17,6 +19,8 @@ namespace Motion
 
                 if (ImGui::BeginTabItem("FBC"))
                 {
+                    
+                    
                     ImGui::EndTabItem();
                 }
 

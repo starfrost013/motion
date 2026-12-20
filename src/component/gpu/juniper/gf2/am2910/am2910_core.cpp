@@ -14,12 +14,16 @@
 
 namespace Motion
 {
+    Cvar* ucode_debug;
+
     /// @brief Start exeuction of the am2910. Default is at 0x0.
     /// @param pcReg 
     void AM2910::Start(uint16_t pcReg, uint16_t words[])
     {
         this->pcReg = pcReg;
         running = true; 
+
+        ucode_debug = Cvar::Get("ucode_debug", "1");
 
         // WHAT IS PCCTR ?? WHY ???
     }
@@ -54,17 +58,33 @@ namespace Motion
             
             uint8_t addrA = (word1 >> 12) & 0x0F;
             uint8_t addrB = word2 & 0x0F;
+            bool clkLong = (word2 >> 4) & 0x01;
+            bool get = (word2 >> 5) & 0x01;
+            bool put = (word2 >> 6) & 0x01;
+            bool loadout = (word2 >> 7) & 0x01;
+            bool enram = (word2 >> 8) & 0x01;
+            bool rdram = (word2 >> 9) & 0x01;
+            bool highbyte = (word2 >> 10) & 0x01;
+            bool rightjust = (word2 >> 11) & 0x01;
+
             uint8_t seqop = (word2 >> 12) & 0x0F;                   // the 2903 op
             
             bool ccsel = word3 & 0x07;
-            // don't need ram information
 
+            uint8_t fbccode = (word3 >> 3) & 0x0F;
+            bool reverse = (word3 >> 7) & 0x01;
+
+            
             // perform CCSEL 
             switch (ccsel)
             {
                 
             }
 
+            if (ucode_debug->GetValue())
+            {
+                fbcDebugSetup.push_back((uint64_t)(ucode->data[pcReg]));
+            }
 
             pcReg = next; // this it he only control flow
         }

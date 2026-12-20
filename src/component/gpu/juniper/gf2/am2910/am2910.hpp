@@ -23,6 +23,17 @@ namespace Motion
     #define AM2910_STACK_SIZE           5
     #define AM2910_LOG_PREFIX           "GF2 FBC Microinstruction Sequencer (AMD Am2910)"
 
+    #define AM2910_CONDITION_IFTRUE     0x00
+    #define AM2910_CONDITION_IFNEG      0x01
+    #define AM2910_CONDITION_IFOVF      0x02
+    #define AM2910_CONDITION_IFNZ       0x03
+    #define AM2910_CONDITION_IFZ        0x04
+    #define AM2910_CONDITION_IFNNEG     0x05
+    #define AM2910_CONDITION_IFNFLAG    0x06
+    #define AM2910_CONDITION_IFFALSE    0x07
+
+    extern Cvar* ucode_debug;
+
     class AM2910
     {
     public: 
@@ -63,6 +74,8 @@ namespace Motion
 
         AM2903* the2903;                        // used to contrl us. this code sucks but it's r&d
         bool running = false; 
+
+        std::vector<uint64_t> fbcDebugSetup;
 
     }; 
 };

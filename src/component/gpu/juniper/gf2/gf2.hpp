@@ -184,16 +184,24 @@ namespace Motion
     public: 
         CoherentExtensionGF2(Component* component) : CoherentExtension(component) { };
 
+        
         void AddUI() override;
 
         /// @brief Set the menu option name. If this is not called the component name will be used as the menu name.
         /// @param name The menu name to use
         const char* GetName() override { return "GF2 (Graphics Debug)"; };
+
+    private: 
+
+        // Debug for FBC
+
     };
 
     class GF2 : public Component
     {
         friend class CoherentExtensionGF2;
+
+
     public: 
         GF2() : am2910(&am2903, &ucode), am2903(&ucode) { };
 
