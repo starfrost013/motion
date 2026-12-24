@@ -55,6 +55,10 @@ namespace Motion
         if (breakpoints.size() == 0)
             return;
 
+        // sync ui
+        if (Emulation::GetPaused() && currentSystem->GetRunState() != CoherentSystem::RunState::Paused)
+            currentSystem->SetRunState(CoherentSystem::RunState::Paused);
+
         // Check for guards
 
         for (auto& [ key, value ] : breakpoints)
