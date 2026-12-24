@@ -8,7 +8,7 @@ include_directories(${CMAKE_SOURCE_DIR}/external/sdl3/include)
 include_directories(${CMAKE_SOURCE_DIR}/external/imgui)
 include_directories(${CMAKE_SOURCE_DIR}/external/ssls)
 
-add_subdirectory(${CMAKE_SOURCE_DIR}/src/component/cpu/m68k/moira)
+add_subdirectory(${CMAKE_SOURCE_DIR}/src/component/cpu/m68k/lisburn)
 
 add_executable(motion
 
@@ -85,7 +85,8 @@ add_executable(motion
     coherent/coherent_symbol_editor.cpp
     
     ui/ui_core.cpp
-    component/cpu/mips/mips1.cpp
-    component/cpu/mips/mips1_cp0.cpp    
+
+    component/cpu/6502/6502_core.cpp
+    component/cpu/6502/6502_debug.cpp
 )
 

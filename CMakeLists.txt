@@ -98,7 +98,7 @@ endif()
 
 target_link_libraries(motion PRIVATE 
 SDL3::SDL3                          # static sdl3
-moira)                              # 68k lib
+lisburn)                            # 68k lib
 
 # install below is only used for 'official' builds. we want the files there regardless of what hte user does.
 add_custom_target(InstallAssets 
