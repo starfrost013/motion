@@ -88,5 +88,7 @@ add_executable(motion
 
     component/cpu/6502/6502_core.cpp
     component/cpu/6502/6502_debug.cpp
+    component/cpu/6502/6502_op_valid.cpp
+    component/cpu/6502/6502_op_invalid.cpp
 )
 
