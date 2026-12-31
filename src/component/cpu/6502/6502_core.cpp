@@ -9,7 +9,9 @@ namespace Motion
 
     void CPU6502::Tick()
     {
-        // systematic plan
-        pc++; 
+        Read8(pc);
+
+
+        
     }
 }
