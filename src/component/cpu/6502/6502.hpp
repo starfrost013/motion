@@ -13,8 +13,17 @@
 
 namespace Motion
 {
-    #define CPU6502_ADDRESS_SPACE_SIZE          0xFFFF
-    #define LOG_PREFIX_6502                     "Motion6502"
+    #define CPU6502_INITIAL_RESET_VECTOR            0xFFFC              // read from here to start
+    #define CPU6502_ADDRESS_SPACE_SIZE              0xFFFF
+    #define LOG_PREFIX_6502                         "Motion6502"
+
+    #define CPU6502_MASK_FLAG_CARRY                 (1 << 0)
+    #define CPU6502_MASK_FLAG_ZERO                  (1 << 1)
+    #define CPU6502_MASK_FLAG_INTERRUPT             (1 << 2)
+    #define CPU6502_MASK_FLAG_DECIMAL               (1 << 3)
+    #define CPU6502_MASK_FLAG_BREAK                 (1 << 4)
+    #define CPU6502_MASK_FLAG_OVERFLOW              (1 << 6)
+    #define CPU6502_MASK_FLAG_NEGATIVE              (1 << 7)
 
     enum class Operation
     {
@@ -79,6 +88,7 @@ namespace Motion
 
     public: 
         void Start() override;
+        void Reset() override;
         void Tick() override;
 
         CPU6502Type type = CPU6502Type::NMOS; 
@@ -149,6 +159,29 @@ namespace Motion
         void Write8(size_t addr, uint8_t value) override { AddrSpace::WriteU8(addr, value); }; 
         void Write16(size_t addr, uint16_t value) override { AddrSpace::WriteU16(addr, value); }; 
         void Write32(size_t addr, uint32_t value) override { AddrSpace::WriteU32(addr, value); }; 
+
+        //
+        // Flag stuff
+        // 
+
+        bool GetFlagC() { return (status & CPU6502_MASK_FLAG_CARRY); };
+        bool GetFlagZ() { return (status & CPU6502_MASK_FLAG_ZERO); };
+        bool GetFlagI() { return (status & CPU6502_MASK_FLAG_INTERRUPT); };
+        bool GetFlagD() { return (status & CPU6502_MASK_FLAG_DECIMAL); };
+        bool GetFlagB() { return (status & CPU6502_MASK_FLAG_BREAK); };
+        bool GetFlagO() { return (status & CPU6502_MASK_FLAG_OVERFLOW); };
+        bool GetFlagN() { return (status & CPU6502_MASK_FLAG_NEGATIVE); };
+
+        void SetFlagN(uint8_t result) { (result & 0x80) ? status |= CPU6502_MASK_FLAG_NEGATIVE : status &= ~CPU6502_MASK_FLAG_NEGATIVE; };
+        void SetFlagZ(uint8_t result) { (result == 0x00) ? status |= CPU6502_MASK_FLAG_ZERO : status &= ~CPU6502_MASK_FLAG_ZERO; };
+        
+        // should these be in cpu ? or in each opcode?
+        void SetFlagB(bool result) { (result) ? status |= CPU6502_MASK_FLAG_BREAK : status &= ~CPU6502_MASK_FLAG_BREAK; }
+        void SetFlagO(bool result) { (result) ? status |= CPU6502_MASK_FLAG_OVERFLOW : status &= ~CPU6502_MASK_FLAG_OVERFLOW; }
+        void SetFlagC(bool result) { (result) ? status |= CPU6502_MASK_FLAG_CARRY : status &= ~CPU6502_MASK_FLAG_CARRY; }
+        void SetFlagI(bool result) { (result) ? status |= CPU6502_MASK_FLAG_INTERRUPT : status &= ~CPU6502_MASK_FLAG_INTERRUPT; }
+        void SetFlagD(bool result) { (result) ? status |= CPU6502_MASK_FLAG_DECIMAL : status &= ~CPU6502_MASK_FLAG_DECIMAL; }
+
 
         //
         // OPCODES
@@ -235,14 +268,14 @@ namespace Motion
         void Op_TAS(CPU6502Instruction opcode);
         void Op_USBC(CPU6502Instruction opcode);
         void Op_NOPIllegal(CPU6502Instruction opcode);
-        void Op_CRASH(CPU6502Instruction opcode);
+        void Op_KIL(CPU6502Instruction opcode);
 
         static constexpr CPU6502Instruction instructions[] = 
         {
             // INDEX IS OPCODE! 00...0f
             { Operation::BRK, AddressMode::Implied, 1, &CPU6502::Op_BRK },
             { Operation::ORA, AddressMode::IndirectX, 2, &CPU6502::Op_ORA },
-            { Operation::KIL, AddressMode::Implied, 1, &CPU6502::Op_CRASH },
+            { Operation::KIL, AddressMode::Implied, 1, &CPU6502::Op_KIL },
             { Operation::SLO, AddressMode::IndirectX, 2, &CPU6502::Op_SLO }, 
             { Operation::NOP, AddressMode::Zeropage, 2, &CPU6502::Op_NOPIllegal }, 
             { Operation::ORA, AddressMode::Zeropage, 2, &CPU6502::Op_ORA }, 
@@ -259,7 +292,7 @@ namespace Motion
             // 10...1f
             { Operation::BPL, AddressMode::Relative, 2, &CPU6502::Op_BPL },
             { Operation::ORA, AddressMode::IndirectY, 2, &CPU6502::Op_ORA },
-            { Operation::KIL, AddressMode::Implied, 1, &CPU6502::Op_CRASH },
+            { Operation::KIL, AddressMode::Implied, 1, &CPU6502::Op_KIL },
             { Operation::SLO, AddressMode::IndirectY, 2, &CPU6502::Op_SLO }, 
             { Operation::NOP, AddressMode::ZeropageX, 2, &CPU6502::Op_NOPIllegal }, 
             { Operation::ORA, AddressMode::ZeropageX, 2, &CPU6502::Op_ORA }, 
@@ -276,7 +309,7 @@ namespace Motion
             // 20...2f
             { Operation::JSR, AddressMode::Absolute, 3, &CPU6502::Op_JSR },
             { Operation::AND, AddressMode::IndirectX, 2, &CPU6502::Op_AND }, 
-            { Operation::KIL, AddressMode::Implied, 1, &CPU6502::Op_CRASH },
+            { Operation::KIL, AddressMode::Implied, 1, &CPU6502::Op_KIL },
             { Operation::RLA, AddressMode::IndirectX, 2, &CPU6502::Op_RLA },
             { Operation::BIT, AddressMode::Zeropage, 2, &CPU6502::Op_BIT },
             { Operation::AND, AddressMode::Zeropage, 2, &CPU6502::Op_AND },
@@ -293,7 +326,7 @@ namespace Motion
             // 30...3f
             { Operation::BMI, AddressMode::Relative, 2, &CPU6502::Op_BMI },
             { Operation::AND, AddressMode::IndirectY, 2, &CPU6502::Op_AND },
-            { Operation::KIL, AddressMode::Implied, 1, &CPU6502::Op_CRASH },
+            { Operation::KIL, AddressMode::Implied, 1, &CPU6502::Op_KIL },
             { Operation::RLA, AddressMode::IndirectY, 2, &CPU6502::Op_RLA },
             { Operation::NOP, AddressMode::ZeropageX, 2, &CPU6502::Op_NOPIllegal }, 
             { Operation::AND, AddressMode::ZeropageX, 2, &CPU6502::Op_AND },
@@ -310,7 +343,7 @@ namespace Motion
             // 40...4f
             { Operation::RTI, AddressMode::Implied, 1, &CPU6502::Op_RTI },
             { Operation::EOR, AddressMode::IndirectX, 2, &CPU6502::Op_EOR },
-            { Operation::KIL, AddressMode::Implied, 1, &CPU6502::Op_CRASH },
+            { Operation::KIL, AddressMode::Implied, 1, &CPU6502::Op_KIL },
             { Operation::SRE, AddressMode::IndirectX, 2, &CPU6502::Op_SRE },
             { Operation::NOP, AddressMode::Zeropage, 2, &CPU6502::Op_NOPIllegal },
             { Operation::EOR, AddressMode::Zeropage, 2, &CPU6502::Op_EOR },
@@ -327,7 +360,7 @@ namespace Motion
             // 50...5f       
             { Operation::BVC, AddressMode::Relative, 2, &CPU6502::Op_BVC },
             { Operation::EOR, AddressMode::IndirectY, 2, &CPU6502::Op_EOR },
-            { Operation::KIL, AddressMode::Implied, 1, &CPU6502::Op_CRASH },
+            { Operation::KIL, AddressMode::Implied, 1, &CPU6502::Op_KIL },
             { Operation::SRE, AddressMode::IndirectY, 2, &CPU6502::Op_SRE },
             { Operation::NOP, AddressMode::ZeropageX, 2, &CPU6502::Op_NOPIllegal },
             { Operation::EOR, AddressMode::ZeropageX, 2, &CPU6502::Op_EOR },
@@ -344,7 +377,7 @@ namespace Motion
             // 60...6f
             { Operation::RTS, AddressMode::Implied, 1, &CPU6502::Op_RTS },
             { Operation::ADC, AddressMode::IndirectX, 2, &CPU6502::Op_ADC },
-            { Operation::KIL, AddressMode::Implied, 1, &CPU6502::Op_CRASH },
+            { Operation::KIL, AddressMode::Implied, 1, &CPU6502::Op_KIL },
             { Operation::RRA, AddressMode::IndirectX, 2, &CPU6502::Op_RRA },
             { Operation::NOP, AddressMode::Zeropage, 2, &CPU6502::Op_NOPIllegal },
             { Operation::ADC, AddressMode::Zeropage, 2, &CPU6502::Op_ADC },
@@ -361,7 +394,7 @@ namespace Motion
             // 70...7f
             { Operation::BVS, AddressMode::Relative, 2, &CPU6502::Op_BVS },
             { Operation::ADC, AddressMode::IndirectY, 2, &CPU6502::Op_ADC },
-            { Operation::KIL, AddressMode::Implied, 1, &CPU6502::Op_CRASH },
+            { Operation::KIL, AddressMode::Implied, 1, &CPU6502::Op_KIL },
             { Operation::RRA, AddressMode::IndirectY, 2, &CPU6502::Op_RRA },
             { Operation::NOP, AddressMode::ZeropageX, 2, &CPU6502::Op_NOPIllegal },
             { Operation::ADC, AddressMode::ZeropageX, 2, &CPU6502::Op_ADC },
@@ -395,7 +428,7 @@ namespace Motion
             // 90...9f
             { Operation::BCC, AddressMode::Relative, 2, &CPU6502::Op_BCC },
             { Operation::STA, AddressMode::IndirectY, 2, &CPU6502::Op_STA },
-            { Operation::KIL, AddressMode::Implied, 1, &CPU6502::Op_CRASH },
+            { Operation::KIL, AddressMode::Implied, 1, &CPU6502::Op_KIL },
             { Operation::SHA, AddressMode::IndirectY, 2, &CPU6502::Op_SHA },     
             { Operation::STY, AddressMode::ZeropageY, 2, &CPU6502::Op_STY },
             { Operation::STA, AddressMode::ZeropageY, 2, &CPU6502::Op_STA },
@@ -429,7 +462,7 @@ namespace Motion
             // b0...bf
             { Operation::BCS, AddressMode::Relative, 2, &CPU6502::Op_BCS },
             { Operation::LDA, AddressMode::IndirectY, 2, &CPU6502::Op_LDA },
-            { Operation::KIL, AddressMode::Implied, 1, &CPU6502::Op_CRASH },
+            { Operation::KIL, AddressMode::Implied, 1, &CPU6502::Op_KIL },
             { Operation::LAX, AddressMode::IndirectY, 2, &CPU6502::Op_LAX },
             { Operation::LDY, AddressMode::ZeropageX, 2, &CPU6502::Op_LDY },
             { Operation::LDA, AddressMode::ZeropageX, 2, &CPU6502::Op_LDA },
@@ -463,7 +496,7 @@ namespace Motion
             // d0...df
             { Operation::BNE, AddressMode::Relative, 2, &CPU6502::Op_BNE },
             { Operation::CMP, AddressMode::IndirectY, 2, &CPU6502::Op_CMP },
-            { Operation::KIL, AddressMode::Implied, 1, &CPU6502::Op_CRASH },
+            { Operation::KIL, AddressMode::Implied, 1, &CPU6502::Op_KIL },
             { Operation::DCP, AddressMode::IndirectY, 2, &CPU6502::Op_DCP },
             { Operation::NOP, AddressMode::ZeropageX, 2, &CPU6502::Op_NOPIllegal },
             { Operation::CMP, AddressMode::ZeropageX, 2, &CPU6502::Op_CMP },
@@ -497,7 +530,7 @@ namespace Motion
             // f0...ff...finally!
             { Operation::BEQ, AddressMode::Relative, 2, &CPU6502::Op_BEQ },  
             { Operation::SBC, AddressMode::IndirectY, 2, &CPU6502::Op_SBC },
-            { Operation::KIL, AddressMode::Implied, 1, &CPU6502::Op_CRASH },
+            { Operation::KIL, AddressMode::Implied, 1, &CPU6502::Op_KIL },
             { Operation::ISC, AddressMode::IndirectY, 2, &CPU6502::Op_ISC },
             { Operation::NOP, AddressMode::ZeropageX, 2, &CPU6502::Op_NOPIllegal },
             { Operation::SBC, AddressMode::ZeropageX, 2, &CPU6502::Op_SBC },

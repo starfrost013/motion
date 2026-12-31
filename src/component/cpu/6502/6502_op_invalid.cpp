@@ -24,5 +24,10 @@ namespace Motion
     void CPU6502::Op_TAS(CPU6502Instruction opcode) { }
     void CPU6502::Op_USBC(CPU6502Instruction opcode) { }
     void CPU6502::Op_NOPIllegal(CPU6502Instruction opcode) { }
-    void CPU6502::Op_CRASH(CPU6502Instruction opcode) { }
+    
+    void CPU6502::Op_KIL(CPU6502Instruction opcode)
+    {
+        Logger::Log(LOG_PREFIX_6502, "CPU6502::Op_KIL: The 6502 hung itself. Goodbye, 6502!", LogChannels::Warning);
+        killed = true; 
+    }
 }
